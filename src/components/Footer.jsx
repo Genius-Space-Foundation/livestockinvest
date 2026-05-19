@@ -32,11 +32,11 @@ export default function Footer() {
           </div>
           <div className={styles.linkGroup}>
             <h4>Contact</h4>
-            <a href="mailto:info@livestockinvest.com">
+            <a href="mailto:livestockinvestgh@gmail.com">
               <Mail size={14} /> info@livestockinvest.com
             </a>
-            <a href="tel:+233241234567">
-              <Phone size={14} /> +233 24 123 4567
+            <a href="tel:+233203607643">
+              <Phone size={14} /> +233 20 360 7643
             </a>
           </div>
         </div>
