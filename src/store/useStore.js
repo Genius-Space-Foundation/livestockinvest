@@ -33,9 +33,9 @@ const useStore = create(
       login: async (email, password) => {
         try {
           const res = await api.post('/auth/login', { email, password });
-          const { id, fullName, email: uEmail, phone, role, token } = res.data;
+          const { id, fullName, email: uEmail, phone, role, profileImage, token } = res.data;
           set({
-            currentUser: { id, name: fullName, email: uEmail, phone, role },
+            currentUser: { id, name: fullName, email: uEmail, phone, role, profileImage },
             isAdmin: role === 'admin',
             token
           });
@@ -63,9 +63,9 @@ const useStore = create(
       register: async (name, email, phone, password) => {
         try {
           const res = await api.post('/auth/register', { fullName: name, email, phone, password });
-          const { id, fullName, email: uEmail, phone: uPhone, role, token } = res.data;
+          const { id, fullName, email: uEmail, phone: uPhone, role, profileImage, token } = res.data;
           set({
-            currentUser: { id, name: fullName, email: uEmail, phone: uPhone, role },
+            currentUser: { id, name: fullName, email: uEmail, phone: uPhone, role, profileImage },
             isAdmin: false,
             token
           });
@@ -79,10 +79,17 @@ const useStore = create(
 
       updateProfile: async (profileData) => {
         try {
-          const res = await api.put('/auth/profile', profileData);
-          const { id, fullName, email, phone, role } = res.data;
+          let payload = profileData;
+          let config = undefined;
+          if (profileData.image instanceof File) {
+            payload = new FormData();
+            Object.keys(profileData).forEach(key => payload.append(key, profileData[key]));
+            config = { headers: { 'Content-Type': 'multipart/form-data' } };
+          }
+          const res = await api.put('/auth/profile', payload, config);
+          const { id, fullName, email, phone, role, profileImage } = res.data.data || res.data;
           set({
-            currentUser: { id, name: fullName, email, phone, role }
+            currentUser: { id, name: fullName, email, phone, role, profileImage }
           });
           return { success: true };
         } catch (error) {
@@ -114,7 +121,14 @@ const useStore = create(
 
       addPlan: async (planData) => {
         try {
-          const res = await api.post('/plans', planData);
+          let payload = planData;
+          let config = undefined;
+          if (planData.image instanceof File) {
+            payload = new FormData();
+            Object.keys(planData).forEach(key => payload.append(key, planData[key]));
+            config = { headers: { 'Content-Type': 'multipart/form-data' } };
+          }
+          const res = await api.post('/plans', payload, config);
           const meta = getUIMetaForPlan(res.data.type);
           const formattedPlan = { 
             ...res.data, 
@@ -131,7 +145,14 @@ const useStore = create(
 
       updatePlan: async (id, updates) => {
         try {
-          const res = await api.put(`/plans/${id}`, updates);
+          let payload = updates;
+          let config = undefined;
+          if (updates.image instanceof File) {
+            payload = new FormData();
+            Object.keys(updates).forEach(key => payload.append(key, updates[key]));
+            config = { headers: { 'Content-Type': 'multipart/form-data' } };
+          }
+          const res = await api.put(`/plans/${id}`, payload, config);
           const meta = getUIMetaForPlan(res.data.type);
           const formattedPlan = { 
             ...res.data, 
@@ -412,7 +433,14 @@ const useStore = create(
 
       addUpdate: async (updateData) => {
         try {
-          const res = await api.post('/updates', updateData);
+          let payload = updateData;
+          let config = undefined;
+          if (updateData.image instanceof File) {
+            payload = new FormData();
+            Object.keys(updateData).forEach(key => payload.append(key, updateData[key]));
+            config = { headers: { 'Content-Type': 'multipart/form-data' } };
+          }
+          const res = await api.post('/updates', payload, config);
           set((state) => ({
             updates: [res.data, ...state.updates]
           }));

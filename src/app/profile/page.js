@@ -28,6 +28,7 @@ export default function ProfilePage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [image, setImage] = useState(null);
   const [loading, setLoading] = useState(false);
 
   // Password Update State
@@ -56,7 +57,7 @@ export default function ProfilePage() {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setLoading(true);
-    const result = await updateProfile({ fullName, email, phone });
+    const result = await updateProfile({ fullName, email, phone, image });
     if (result.success) {
       addToast('Profile details updated successfully!', 'success');
       setEditMode(false);
@@ -105,7 +106,11 @@ export default function ProfilePage() {
             {/* Header Profile Section */}
             <div className={styles.profileInfo}>
               <div className={styles.avatar}>
-                <User size={42} />
+                {currentUser.profileImage ? (
+                  <img src={currentUser.profileImage} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                ) : (
+                  <User size={42} />
+                )}
               </div>
               <div className={styles.metaInfo}>
                 <div className={styles.userName}>{currentUser.name}</div>
@@ -209,6 +214,24 @@ export default function ProfilePage() {
                             placeholder="Not provided"
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
+                          />
+                        </div>
+                      </div>
+
+                      <div className={styles.inputGroup}>
+                        <label className={styles.inputLabel}>Profile Image</label>
+                        <div className={styles.inputWrapper}>
+                          <User className={styles.inputIcon} size={18} />
+                          <input
+                            type="file"
+                            className={styles.inputField}
+                            accept="image/*"
+                            style={{ padding: '0.5rem' }}
+                            onChange={(e) => {
+                              if (e.target.files && e.target.files[0]) {
+                                setImage(e.target.files[0]);
+                              }
+                            }}
                           />
                         </div>
                       </div>

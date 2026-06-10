@@ -97,18 +97,25 @@ export default function AdminUpdatesPage() {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Image URL</label>
+            <label className="form-label">Upload Image</label>
             <div className="flex gap-sm">
               <input 
-                type="text" 
+                type="file" 
                 className="form-input" 
-                value={formData.image}
-                onChange={(e) => setFormData({...formData, image: e.target.value})}
+                accept="image/*"
+                onChange={(e) => {
+                  if (e.target.files && e.target.files[0]) {
+                    setFormData({...formData, image: e.target.files[0]});
+                  }
+                }}
               />
               <div className={styles.imagePreview}>
                 <ImageIcon size={18} />
               </div>
             </div>
+            {typeof formData.image === 'string' && formData.image && (
+              <small className="text-muted mt-2 block">Current: {formData.image.substring(0, 30)}...</small>
+            )}
           </div>
           <div className="form-group">
             <label className="form-label">Description</label>

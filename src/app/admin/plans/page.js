@@ -225,14 +225,20 @@ export default function AdminPlansPage() {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Plan Image URL</label>
+            <label className="form-label">Plan Image</label>
             <input 
-              type="text" 
+              type="file" 
               className="form-input" 
-              placeholder="https://example.com/image.jpg"
-              value={formData.image}
-              onChange={(e) => setFormData({...formData, image: e.target.value})}
+              accept="image/*"
+              onChange={(e) => {
+                if (e.target.files && e.target.files[0]) {
+                  setFormData({...formData, image: e.target.files[0]});
+                }
+              }}
             />
+            {typeof formData.image === 'string' && formData.image && (
+              <small className="text-muted mt-2 block">Current: {formData.image.substring(0, 30)}...</small>
+            )}
           </div>
           <div className="form-group">
             <label className="form-label">Description</label>
